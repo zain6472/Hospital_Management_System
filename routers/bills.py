@@ -1,8 +1,8 @@
 from fastapi import APIRouter, HTTPException
 from sqlmodel import select
 from database import SessionDep
-from models.models import Bill, Appointment
-from schemas.schemas import BillUpdate
+from models.bills import Bill
+from schemas.bills import BillUpdate
 
 router = APIRouter(prefix="/bills",tags=["Bills"])
 

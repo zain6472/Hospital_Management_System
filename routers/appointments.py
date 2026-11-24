@@ -1,8 +1,8 @@
 from fastapi import APIRouter, HTTPException
 from sqlmodel import select
 from database import SessionDep
-from models.models import Appointment, Doctor, Patient
-from schemas.schemas import AppointmentUpdate
+from models.appointments import Appointment
+from schemas.appointments import AppointmentUpdate
 
 router = APIRouter(
     prefix="/appointments",
@@ -10,7 +10,6 @@ router = APIRouter(
 )
 
 
-# Create Appointment
 @router.post("/")
 def create_appointment(appointment: Appointment, session: SessionDep):
 
@@ -30,14 +29,12 @@ def create_appointment(appointment: Appointment, session: SessionDep):
     return appointment
 
 
-# Get All Appointments
 @router.get("/")
 def get_appointments(session: SessionDep):
     appointments = session.exec(select(Appointment)).all()
     return appointments
 
 
-# Get Single Appointment
 @router.get("/{appointment_id}")
 def get_appointment(appointment_id: int, session: SessionDep):
     appointment = session.get(Appointment, appointment_id)
@@ -48,7 +45,6 @@ def get_appointment(appointment_id: int, session: SessionDep):
     return appointment
 
 
-# Update Appointment
 @router.patch("/{appointment_id}")
 def update_appointment(
     appointment_id: int,
@@ -79,7 +75,6 @@ def update_appointment(
     return appointment
 
 
-# Delete Appointment
 @router.delete("/{appointment_id}")
 def delete_appointment(appointment_id: int, session: SessionDep):
     appointment = session.get(Appointment, appointment_id)

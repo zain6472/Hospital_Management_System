@@ -3,8 +3,8 @@ from fastapi import APIRouter, HTTPException
 from sqlmodel import select
 
 from database import SessionDep
-from models.models import Laboratory, Patient
-from schemas.schemas import LaboratoryUpdate
+from models.laboratory import Laboratory
+from schemas.laboratory import LaboratoryUpdate
 
 router = APIRouter(prefix="/laboratory", tags=["Laboratory"])
 
