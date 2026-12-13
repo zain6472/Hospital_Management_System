@@ -1,5 +1,6 @@
 from datetime import datetime
 from sqlmodel import SQLModel, Field, Relationship
+from models.appointments import Appointment
 
 
 class Bill(SQLModel, table=True):

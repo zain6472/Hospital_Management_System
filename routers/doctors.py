@@ -1,6 +1,8 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import select
 from database import SessionDep
+from models.users import User
+from auth import get_current_admin_user, get_current_manager_user
 from models.doctors import Doctor
 from schemas.doctors import DoctorUpdate
 
@@ -8,7 +10,8 @@ router = APIRouter(prefix="/doctors",tags=["Doctors"])
 
 
 @router.post("/")
-def create_doctor(doctor: Doctor, session: SessionDep):
+def create_doctor(doctor: Doctor, session: SessionDep,
+    current_user: User = Depends(get_current_manager_user)):
     session.add(doctor)
     session.commit()
     session.refresh(doctor)
@@ -16,13 +19,15 @@ def create_doctor(doctor: Doctor, session: SessionDep):
 
 
 @router.get("/")
-def get_doctors(session: SessionDep):
+def get_doctors(session: SessionDep,
+    current_user: User = Depends(get_current_manager_user)):
     doctors = session.exec(select(Doctor)).all()
     return doctors
 
 
 @router.get("/{doctor_id}")
-def get_doctor(doctor_id: int, session: SessionDep):
+def get_doctor(doctor_id: int, session: SessionDep,
+    current_user: User = Depends(get_current_manager_user)):
     doctor = session.get(Doctor, doctor_id)
 
     if not doctor:
@@ -32,7 +37,8 @@ def get_doctor(doctor_id: int, session: SessionDep):
 
 
 @router.patch("/{doctor_id}")
-def update_doctor(doctor_id: int, data: DoctorUpdate, session: SessionDep):
+def update_doctor(doctor_id: int, data: DoctorUpdate, session: SessionDep,
+    current_user: User = Depends(get_current_manager_user)):
     doctor = session.get(Doctor, doctor_id)
 
     if not doctor:
@@ -48,7 +54,8 @@ def update_doctor(doctor_id: int, data: DoctorUpdate, session: SessionDep):
 
 
 @router.delete("/{doctor_id}")
-def delete_doctor(doctor_id: int, session: SessionDep):
+def delete_doctor(doctor_id: int, session: SessionDep,
+    current_user: User = Depends(get_current_admin_user)):
     doctor = session.get(Doctor, doctor_id)
 
     if not doctor:

@@ -1,17 +1,19 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import select
 from database import SessionDep
+from models.users import User
+from auth import get_current_admin_user, get_current_manager_user
+from models.doctors import Doctor
+from models.patients import Patient
 from models.appointments import Appointment
 from schemas.appointments import AppointmentUpdate
 
-router = APIRouter(
-    prefix="/appointments",
-    tags=["Appointments"]
-)
+router = APIRouter(prefix="/appointments",tags=["Appointments"])
 
 
 @router.post("/")
-def create_appointment(appointment: Appointment, session: SessionDep):
+def create_appointment(appointment: Appointment, session: SessionDep,
+    current_user: User = Depends(get_current_manager_user)):
 
     doctor = session.get(Doctor, appointment.doctor_id)
     patient = session.get(Patient, appointment.patient_id)
@@ -30,13 +32,15 @@ def create_appointment(appointment: Appointment, session: SessionDep):
 
 
 @router.get("/")
-def get_appointments(session: SessionDep):
+def get_appointments(session: SessionDep,
+    current_user: User = Depends(get_current_manager_user)):
     appointments = session.exec(select(Appointment)).all()
     return appointments
 
 
 @router.get("/{appointment_id}")
-def get_appointment(appointment_id: int, session: SessionDep):
+def get_appointment(appointment_id: int, session: SessionDep,
+    current_user: User = Depends(get_current_manager_user)):
     appointment = session.get(Appointment, appointment_id)
 
     if not appointment:
@@ -49,7 +53,8 @@ def get_appointment(appointment_id: int, session: SessionDep):
 def update_appointment(
     appointment_id: int,
     data: AppointmentUpdate,
-    session: SessionDep
+    session: SessionDep,
+    current_user: User = Depends(get_current_manager_user)
 ):
     appointment = session.get(Appointment, appointment_id)
 
@@ -76,7 +81,8 @@ def update_appointment(
 
 
 @router.delete("/{appointment_id}")
-def delete_appointment(appointment_id: int, session: SessionDep):
+def delete_appointment(appointment_id: int, session: SessionDep,
+    current_user: User = Depends(get_current_admin_user)):
     appointment = session.get(Appointment, appointment_id)
 
     if not appointment:

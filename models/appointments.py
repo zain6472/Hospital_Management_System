@@ -1,5 +1,7 @@
 from datetime import datetime
 from sqlmodel import SQLModel, Field, Relationship
+from models.doctors import Doctor
+from models.patients import Patient
 
 
 class Appointment(SQLModel, table=True):

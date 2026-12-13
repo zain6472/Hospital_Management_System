@@ -1,8 +1,9 @@
-
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import select
 
 from database import SessionDep
+from models.users import User
+from auth import get_current_admin_user, get_current_manager_user
 from models.pharmacy import Pharmacy
 from schemas.pharmacy import PharmacyUpdate
 
@@ -10,7 +11,8 @@ router = APIRouter(prefix="/pharmacy", tags=["Pharmacy"])
 
 
 @router.post("/")
-def add_medicine(data: Pharmacy, session: SessionDep):
+def add_medicine(data: Pharmacy, session: SessionDep,
+    current_user: User = Depends(get_current_manager_user)):
     session.add(data)
     session.commit()
     session.refresh(data)
@@ -18,12 +20,14 @@ def add_medicine(data: Pharmacy, session: SessionDep):
 
 
 @router.get("/")
-def get_medicines(session: SessionDep):
+def get_medicines(session: SessionDep,
+    current_user: User = Depends(get_current_manager_user)):
     return session.exec(select(Pharmacy)).all()
 
 
 @router.get("/{medicine_id}")
-def get_medicine(medicine_id: int, session: SessionDep):
+def get_medicine(medicine_id: int, session: SessionDep,
+    current_user: User = Depends(get_current_manager_user)):
     medicine = session.get(Pharmacy, medicine_id)
 
     if not medicine:
@@ -36,7 +40,8 @@ def get_medicine(medicine_id: int, session: SessionDep):
 def update_medicine(
     medicine_id: int,
     data: PharmacyUpdate,
-    session: SessionDep
+    session: SessionDep,
+    current_user: User = Depends(get_current_manager_user)
 ):
     medicine = session.get(Pharmacy, medicine_id)
 
@@ -53,7 +58,8 @@ def update_medicine(
 
 
 @router.delete("/{medicine_id}")
-def delete_medicine(medicine_id: int, session: SessionDep):
+def delete_medicine(medicine_id: int, session: SessionDep,
+    current_user: User = Depends(get_current_admin_user)):
     medicine = session.get(Pharmacy, medicine_id)
 
     if not medicine:

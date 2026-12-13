@@ -1,14 +1,22 @@
-from fastapi import APIRouter, HTTPException
+
+from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import select
+
 from database import SessionDep
 from models.patients import Patient
+from models.users import User
 from schemas.patients import PatientUpdate
 
-router = APIRouter(prefix="/patients",tags=["Patients"])
+from auth import get_current_admin_user, get_current_manager_user
+router = APIRouter(prefix="/patients", tags=["Patients"])
 
 
 @router.post("/")
-def create_patient(patient: Patient, session: SessionDep):
+def create_patient(
+    patient: Patient,
+    session: SessionDep,
+    current_user: User = Depends(get_current_manager_user)
+):
     session.add(patient)
     session.commit()
     session.refresh(patient)
@@ -16,13 +24,20 @@ def create_patient(patient: Patient, session: SessionDep):
 
 
 @router.get("/")
-def get_patients(session: SessionDep):
+def get_patients(
+    session: SessionDep,
+    current_user: User = Depends(get_current_manager_user)
+):
     patients = session.exec(select(Patient)).all()
     return patients
 
 
 @router.get("/{patient_id}")
-def get_patient(patient_id: int, session: SessionDep):
+def get_patient(
+    patient_id: int,
+    session: SessionDep,
+    current_user: User = Depends(get_current_manager_user)
+):
     patient = session.get(Patient, patient_id)
 
     if not patient:
@@ -32,7 +47,12 @@ def get_patient(patient_id: int, session: SessionDep):
 
 
 @router.patch("/{patient_id}")
-def update_patient(patient_id: int, data: PatientUpdate, session: SessionDep):
+def update_patient(
+    patient_id: int,
+    data: PatientUpdate,
+    session: SessionDep,
+    current_user: User = Depends(get_current_manager_user)
+):
     patient = session.get(Patient, patient_id)
 
     if not patient:
@@ -47,7 +67,11 @@ def update_patient(patient_id: int, data: PatientUpdate, session: SessionDep):
 
 
 @router.delete("/{patient_id}")
-def delete_patient(patient_id: int, session: SessionDep):
+def delete_patient(
+    patient_id: int,
+    session: SessionDep,
+    current_user: User = Depends(get_current_admin_user)
+):
     patient = session.get(Patient, patient_id)
 
     if not patient:
